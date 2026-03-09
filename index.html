@@ -1,0 +1,215 @@
+import { useState, useEffect, useCallback } from "react";
+
+const INITIAL_DATA = [{"id":1,"prof":"prof.razzouk","module":"Intelligence Artificielle","groupe":"1","statut":"attente","dateRecu":null},{"id":2,"prof":"ذ. عباد","module":"Difficultés de l'entreprise","groupe":"1","statut":"attente","dateRecu":null},{"id":3,"prof":"ذ. عباد","module":"Instruments de paiement et crédit","groupe":"1","statut":"attente","dateRecu":null},{"id":4,"prof":"ذة. الحافظي","module":"Introduction à l'étude du droit & Introduction à l'étude du droit","groupe":"1","statut":"attente","dateRecu":null},{"id":6,"prof":"ذ. الشرغاوي","module":"Méthodologie du travail de groupe & Méthodologie du travail de groupe","groupe":"1","statut":"attente","dateRecu":null},{"id":7,"prof":"pr.Echcharyf","module":"Droit pénal spécial","groupe":"1","statut":"attente","dateRecu":null},{"id":8,"prof":"pr.taybi","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"1","statut":"attente","dateRecu":null},{"id":9,"prof":"pr.Brouksy","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"1","statut":"attente","dateRecu":null},{"id":10,"prof":"pr.El idrissi","module":"Responsabilité civile","groupe":"1","statut":"attente","dateRecu":null},{"id":11,"prof":"pr.Es-saheb","module":"Finances publiques & Finances publiques","groupe":"1","statut":"attente","dateRecu":null},{"id":12,"prof":"pr.Maatouk","module":"Droit social & Droit social","groupe":"1","statut":"attente","dateRecu":null},{"id":13,"prof":"ذ. حميدا","module":"Droit international privé","groupe":"1","statut":"attente","dateRecu":null},{"id":14,"prof":"ذ. نعناني","module":"Droits réels","groupe":"1","statut":"attente","dateRecu":null},{"id":15,"prof":"ذ. خلوقي","module":"Responsabilité du professionnel du droit et de la justice","groupe":"1","statut":"attente","dateRecu":null},{"id":16,"prof":"ذ. المصبحي","module":"Activité administrative & Activité administrative","groupe":"1","statut":"attente","dateRecu":null},{"id":17,"prof":"ذ. نعناني","module":"Droit de la famille & Droit de la famille","groupe":"1","statut":"attente","dateRecu":null},{"id":18,"prof":"ذ. حاسون","module":"Finances publiques & Finances publiques","groupe":"1","statut":"attente","dateRecu":null},{"id":20,"prof":"ذ. الشداوي","module":"Introduction à la sociologie juridique","groupe":"1","statut":"attente","dateRecu":null},{"id":21,"prof":"ذ. نقوب","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"1","statut":"attente","dateRecu":null},{"id":22,"prof":"ذ. الحجاجي","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"1","statut":"attente","dateRecu":null},{"id":23,"prof":"ذة. النوري","module":"Droit social & Droit social","groupe":"1","statut":"attente","dateRecu":null},{"id":24,"prof":"ذ. إ.الحافظي","module":"Introduction à la science politique & Introduction à la science politique","groupe":"1","statut":"attente","dateRecu":null},{"id":25,"prof":"ذ. البوشيخي","module":"Droit international public","groupe":"1","statut":"attente","dateRecu":null},{"id":26,"prof":"ذ. البوشيخي","module":"Droit de l'environnement","groupe":"1","statut":"attente","dateRecu":null},{"id":27,"prof":"ذ. الذهبي","module":"Langue française & Langue française","groupe":"1","statut":"attente","dateRecu":null},{"id":28,"prof":"ذة. الحافظي","module":"Droit pénal spécial","groupe":"1","statut":"attente","dateRecu":null},{"id":29,"prof":"ذة. القشتول","module":"Responsabilité civile","groupe":"1","statut":"attente","dateRecu":null},{"id":30,"prof":"ذ. سيتر","module":"Sociologie politique","groupe":"1","statut":"attente","dateRecu":null},{"id":31,"prof":"ذ. الشداوي","module":"Analyse politique","groupe":"1","statut":"attente","dateRecu":null},{"id":32,"prof":"ذة. الرطيمات","module":"Théorie des relations internationales","groupe":"1","statut":"attente","dateRecu":null},{"id":33,"prof":"ذة.سميح","module":"Compétences numériques et informatiques & Compétences numériques","groupe":"1","statut":"attente","dateRecu":null},{"id":34,"prof":"ذ. يحياوي","module":"Langues étrangères & Langues étrangères","groupe":"1","statut":"attente","dateRecu":null},{"id":35,"prof":"ذة. الرطيمات","module":"Droit des organisations internationales","groupe":"1","statut":"attente","dateRecu":null},{"id":36,"prof":"ذ. رحو","module":"Droit parlementaire","groupe":"1","statut":"attente","dateRecu":null},{"id":37,"prof":"ذ. قصبي","module":"Langues étrangères","groupe":"1","statut":"attente","dateRecu":null},{"id":38,"prof":"ذ. مهم","module":"Contrats nommés","groupe":"1","statut":"attente","dateRecu":null},{"id":39,"prof":"pr.Majidi","module":"Introduction à la science politique & Introduction à la science politique","groupe":"1","statut":"attente","dateRecu":null},{"id":40,"prof":"pr.Hiroual","module":"METHODOLOGIE DE TRAVAIL UNIVERSITAIRE & METHODODLOGIE DE TRAVAIL UNIVERSITAIRE","groupe":"1","statut":"attente","dateRecu":null},{"id":41,"prof":"pr.Benbounou","module":"Introduction à la sociologie du droit","groupe":"1","statut":"attente","dateRecu":null},{"id":42,"prof":"ذة. لبنى المصباحي","module":"Droit des assurances","groupe":"1","statut":"attente","dateRecu":null},{"id":43,"prof":"ذ. نقوب","module":"Histoire des institutions et des faits sociaux","groupe":"1","statut":"attente","dateRecu":null},{"id":44,"prof":"ذ. مكاوي","module":"Langues étrangères","groupe":"1","statut":"attente","dateRecu":null},{"id":46,"prof":"ذة. جبران","module":"—","groupe":"—","statut":"attente","dateRecu":null},{"id":47,"prof":"ذة. بنقاسم","module":"Gouvernance des services publics","groupe":"1","statut":"attente","dateRecu":null},{"id":48,"prof":"ذ. نبيه","module":"—","groupe":"—","statut":"attente","dateRecu":null},{"id":49,"prof":"ذة.العلمي","module":"Compétences numériques et informatiques & Compétences numériques et informatique","groupe":"1","statut":"attente","dateRecu":null},{"id":50,"prof":"ذ. عراش","module":"Gouvernance territoriale","groupe":"1","statut":"attente","dateRecu":null},{"id":51,"prof":"pr.Echcharyf","module":"Introduction à l'étude du Droit & Introduction à l'étude du Droit","groupe":"1","statut":"attente","dateRecu":null},{"id":52,"prof":"pr.Rafik","module":"Introduction à l'étude du droit musulman & Introduction au droit musulman","groupe":"1","statut":"attente","dateRecu":null},{"id":53,"prof":"pr.MLY driss el idrissi","module":"Histoires des faits et des institutions sociales","groupe":"1","statut":"attente","dateRecu":null},{"id":54,"prof":"pr.Bouzekraoui","module":"DROIT DES ENTREPRISES EN DIFFICULTE","groupe":"1","statut":"attente","dateRecu":null},{"id":55,"prof":"pr.Oualji","module":"INSTRUMENTS DE PAIEMENT ET DE CREDIT","groupe":"1","statut":"attente","dateRecu":null},{"id":56,"prof":"pr.Belkadi","module":"Langues étrangères (Français/Anglais) & LANGUES ETRANGERES (ANGLAIS) & Langues Etrangéres ( Français /Anglais)","groupe":"1","statut":"attente","dateRecu":null},{"id":57,"prof":"pr.Moussadek","module":"DROIT DES ASSURANCES","groupe":"1","statut":"attente","dateRecu":null},{"id":58,"prof":"pr.Akkour","module":"DROIT NUMERIQUE ET INTELLIGENCE ARTIFICIELLE & droit numérique et intelligence artificielle","groupe":"1","statut":"attente","dateRecu":null},{"id":59,"prof":"pr.M.Abed","module":"INTRODUCTION A LA COMPTABILITE DES ENTREPRISES","groupe":"1","statut":"attente","dateRecu":null},{"id":60,"prof":"pr.Badr DEHBI","module":"Action administrative & Action administrative","groupe":"1","statut":"attente","dateRecu":null},{"id":61,"prof":"ذ. النوحي","module":"Marchés publics","groupe":"1","statut":"attente","dateRecu":null},{"id":62,"prof":"ذ. نقوب","module":"Cadre juridique et institutionnel des établissements sociaux","groupe":"1","statut":"attente","dateRecu":null},{"id":63,"prof":"ذة. بنقاسم","module":"Techniques de travail en équipe","groupe":"1","statut":"attente","dateRecu":null},{"id":64,"prof":"ذ. ايت العكيد","module":"Langues","groupe":"1","statut":"attente","dateRecu":null},{"id":65,"prof":"ذ. يونسي","module":"Planification stratégique et gestion de projets","groupe":"1","statut":"attente","dateRecu":null},{"id":66,"prof":"ذ. الشداوي","module":"Méthodes de recherche sociale et techniques de traitement de","groupe":"1","statut":"attente","dateRecu":null},{"id":67,"prof":"ذ. نبيه","module":"Gestion des établissements sociaux","groupe":"1","statut":"attente","dateRecu":null},{"id":68,"prof":"ذة.وقاص","module":"Information, communication et informatique","groupe":"1","statut":"attente","dateRecu":null},{"id":69,"prof":"pr.Arrach","module":"Droit de l'environnement","groupe":"1","statut":"attente","dateRecu":null},{"id":70,"prof":"pr.Meftah","module":"Gestion des biens publics","groupe":"1","statut":"attente","dateRecu":null},{"id":71,"prof":"pr.Jabal","module":"Droit international public","groupe":"1","statut":"attente","dateRecu":null},{"id":72,"prof":"pr.Aloui","module":"Droit de la famille & Droit de la famille","groupe":"1","statut":"attente","dateRecu":null},{"id":73,"prof":"pr.El idrissi","module":"procedure civile","groupe":"1","statut":"attente","dateRecu":null},{"id":74,"prof":"ذ. مالكي","module":"—","groupe":"—","statut":"attente","dateRecu":null},{"id":75,"prof":"pr.Arrach","module":"Gouvernance territoriale","groupe":"1","statut":"attente","dateRecu":null},{"id":76,"prof":"pr.Benmanssour","module":"Gouvernance des services publics","groupe":"1","statut":"attente","dateRecu":null},{"id":77,"prof":"pr.El jamri","module":"LANGUES ETRANGERES & LANGUES ETRANGERES ( FRANCAIS )","groupe":"1","statut":"attente","dateRecu":null},{"id":78,"prof":"pr.Es-saheb","module":"Les marchés publics","groupe":"1","statut":"attente","dateRecu":null},{"id":79,"prof":"ذ. مهم","module":"Introduction à l'étude du droit & Introduction à l'étude du droit","groupe":"2","statut":"attente","dateRecu":null},{"id":80,"prof":"ذ. الشداوي","module":"Introduction à la sociologie juridique","groupe":"2","statut":"attente","dateRecu":null},{"id":82,"prof":"ذ. نقوب","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"2","statut":"attente","dateRecu":null},{"id":83,"prof":"ذ. قاسمي","module":"Introduction à la science politique & Introduction à la science politique","groupe":"2","statut":"attente","dateRecu":null},{"id":84,"prof":"ذ. نعناني","module":"Droit de la famille & Droit de la famille","groupe":"2","statut":"attente","dateRecu":null},{"id":85,"prof":"ذ. يونسي","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"2","statut":"attente","dateRecu":null},{"id":86,"prof":"ذ. الشرغاوي","module":"Méthodologie du travail de groupe & Méthodologie du travail de groupe","groupe":"2","statut":"attente","dateRecu":null},{"id":87,"prof":"ذ. نقوب","module":"Histoire des institutions et des faits sociaux","groupe":"2","statut":"attente","dateRecu":null},{"id":88,"prof":"ذة. القشتول","module":"Responsabilité civile","groupe":"2","statut":"attente","dateRecu":null},{"id":89,"prof":"ذ. حاسون","module":"Finances publiques & Finances publiques","groupe":"2","statut":"attente","dateRecu":null},{"id":90,"prof":"ذة. بنقاسم","module":"Activité administrative & Activité administrative","groupe":"2","statut":"attente","dateRecu":null},{"id":91,"prof":"ذة. منال النوحي","module":"Droit social & Droit social","groupe":"2","statut":"attente","dateRecu":null},{"id":92,"prof":"ذ. البوشيخي","module":"Droit international public","groupe":"2","statut":"attente","dateRecu":null},{"id":93,"prof":"ذ. الذهبي","module":"Langue française & Langue française","groupe":"2","statut":"attente","dateRecu":null},{"id":94,"prof":"ذة. أفقير","module":"Droit pénal spécial","groupe":"2","statut":"attente","dateRecu":null},{"id":95,"prof":"ذ. البوشيخي","module":"Droit de l'environnement","groupe":"2","statut":"attente","dateRecu":null},{"id":96,"prof":"pr.Mbarki","module":"responsabilité des professionnels du droit et de la justice","groupe":"1","statut":"attente","dateRecu":null},{"id":97,"prof":"pr.Belbesbes","module":"Droits réels","groupe":"1","statut":"attente","dateRecu":null},{"id":98,"prof":"pr.Belbesbes","module":"Droit international privé","groupe":"1","statut":"attente","dateRecu":null},{"id":99,"prof":"ذ. صبونجي","module":"Introduction à l'étude du droit & Introduction à l'étude du droit","groupe":"3","statut":"attente","dateRecu":null},{"id":100,"prof":"ذ. كواعروس","module":"Introduction à la sociologie juridique","groupe":"3","statut":"attente","dateRecu":null},{"id":101,"prof":"ذ. إ.الحافظي","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"3","statut":"attente","dateRecu":null},{"id":102,"prof":"ذ. تملكوتان","module":"Droit de la famille & Droit de la famille","groupe":"3","statut":"attente","dateRecu":null},{"id":103,"prof":"ذة. أفقير","module":"Droit pénal spécial","groupe":"3","statut":"attente","dateRecu":null},{"id":104,"prof":"ذ. العاشيري","module":"Responsabilité civile","groupe":"3","statut":"attente","dateRecu":null},{"id":105,"prof":"ذ. خفيف","module":"Finances publiques & Finances publiques","groupe":"3","statut":"attente","dateRecu":null},{"id":106,"prof":"ذة. لبنى المصباحي","module":"Droit social & Droit social","groupe":"3","statut":"attente","dateRecu":null},{"id":107,"prof":"ذ. خفيف","module":"Activité administrative & Activité administrative","groupe":"3","statut":"attente","dateRecu":null},{"id":108,"prof":"ذ. البوهالي","module":"Droit de l'environnement","groupe":"3","statut":"attente","dateRecu":null},{"id":109,"prof":"ذ. الذهبي","module":"Langue française & Langue française","groupe":"3","statut":"attente","dateRecu":null},{"id":111,"prof":"ذ. العثماني","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"3","statut":"attente","dateRecu":null},{"id":112,"prof":"ذة. الرطيمات","module":"Droit international public","groupe":"3","statut":"attente","dateRecu":null},{"id":113,"prof":"ذ. نقوب","module":"Histoire des institutions et des faits sociaux","groupe":"3","statut":"attente","dateRecu":null},{"id":114,"prof":"ذ. الشداوي","module":"Introduction à la science politique & Introduction à la science politique","groupe":"3","statut":"attente","dateRecu":null},{"id":115,"prof":"ذ. الشرغاوي","module":"Méthodologie du travail de groupe & Méthodologie du travail de groupe","groupe":"3","statut":"attente","dateRecu":null},{"id":116,"prof":"ذة. فلاح","module":"Introduction à l'étude du droit & Introduction à l'étude du droit","groupe":"4","statut":"attente","dateRecu":null},{"id":117,"prof":"ذ. سيتر","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"4","statut":"attente","dateRecu":null},{"id":118,"prof":"ذ. حميدا","module":"Droit social & Droit social","groupe":"4","statut":"attente","dateRecu":null},{"id":119,"prof":"ذ. العاشيري","module":"Responsabilité civile","groupe":"4","statut":"attente","dateRecu":null},{"id":120,"prof":"ذ. النوحي","module":"Finances publiques & Finances publiques","groupe":"4","statut":"attente","dateRecu":null},{"id":121,"prof":"ذة. الرطيمات","module":"Droit international public","groupe":"4","statut":"attente","dateRecu":null},{"id":122,"prof":"ذ. رحو","module":"Activité administrative & Activité administrative","groupe":"4","statut":"attente","dateRecu":null},{"id":123,"prof":"ذ. خربوش","module":"Droit de la famille & Droit de la famille","groupe":"4","statut":"attente","dateRecu":null},{"id":124,"prof":"ذ. البوهالي","module":"Droit de l'environnement","groupe":"4","statut":"attente","dateRecu":null},{"id":125,"prof":"ذة. الجمري","module":"Langue française & Langue française","groupe":"4","statut":"attente","dateRecu":null},{"id":126,"prof":"ذ. الطيبي","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"4","statut":"attente","dateRecu":null},{"id":127,"prof":"ذ. هروال","module":"Méthodologie du travail de groupe & Méthodologie du travail de groupe","groupe":"4","statut":"attente","dateRecu":null},{"id":128,"prof":"ذ. الشداوي","module":"Histoire des institutions et des faits sociaux","groupe":"4","statut":"attente","dateRecu":null},{"id":129,"prof":"ذ. كواعروس","module":"Introduction à la sociologie juridique","groupe":"4","statut":"attente","dateRecu":null},{"id":130,"prof":"ذ. خربوش","module":"Introduction à l'étude du droit musulman & Introduction à l'étude du droit musulman","groupe":"4","statut":"attente","dateRecu":null},{"id":131,"prof":"ذ. المليحي","module":"Droit pénal spécial","groupe":"4","statut":"attente","dateRecu":null},{"id":132,"prof":"ذ. الشداوي","module":"Introduction à la science politique & Introduction à la science politique","groupe":"4","statut":"attente","dateRecu":null},{"id":133,"prof":"ذ. أوهاروش","module":"Introduction à la science politique & Introduction à la science politique","groupe":"5","statut":"attente","dateRecu":null},{"id":134,"prof":"ذ. قاسمي","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"5","statut":"attente","dateRecu":null},{"id":135,"prof":"ذ. المحراوي","module":"Introduction à la sociologie juridique","groupe":"5","statut":"attente","dateRecu":null},{"id":136,"prof":"ذ. الرقاي","module":"Finances publiques & Finances publiques","groupe":"5","statut":"attente","dateRecu":null},{"id":137,"prof":"ذ. صبونجي","module":"Introduction à l'étude du droit & Introduction à l'étude du droit","groupe":"5","statut":"attente","dateRecu":null},{"id":138,"prof":"ذة. جبران","module":"Introduction à l'étude du droit musulman & Introduction à l'étude du droit musulman","groupe":"5","statut":"attente","dateRecu":null},{"id":139,"prof":"ذ. الطيبي","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"5","statut":"attente","dateRecu":null},{"id":140,"prof":"ذ. أوقسو","module":"Méthodologie du travail de groupe & Méthodologie du travail de groupe","groupe":"5","statut":"attente","dateRecu":null},{"id":141,"prof":"ذ. السكتاني","module":"Droit social & Droit social","groupe":"5","statut":"attente","dateRecu":null},{"id":142,"prof":"ذ. العاشيري","module":"Responsabilité civile","groupe":"5","statut":"attente","dateRecu":null},{"id":143,"prof":"ذ. المليحي","module":"Droit pénal spécial","groupe":"5","statut":"attente","dateRecu":null},{"id":144,"prof":"ذ. الملوكي","module":"Activité administrative & Activité administrative","groupe":"5","statut":"attente","dateRecu":null},{"id":145,"prof":"ذ. خلوقي","module":"Droit de la famille & Droit de la famille","groupe":"5","statut":"attente","dateRecu":null},{"id":146,"prof":"ذ. أوقسو","module":"Langue française & Langue française","groupe":"5","statut":"attente","dateRecu":null},{"id":147,"prof":"ذ. الشداوي","module":"Histoire des institutions et des faits sociaux","groupe":"5","statut":"attente","dateRecu":null},{"id":148,"prof":"ذ. الرقاي","module":"Droit international public","groupe":"5","statut":"attente","dateRecu":null},{"id":149,"prof":"ذ. البوهالي","module":"Droit de l'environnement","groupe":"5","statut":"attente","dateRecu":null},{"id":150,"prof":"pr.Maatouk","module":"Droit pénal spécial","groupe":"2","statut":"attente","dateRecu":null},{"id":151,"prof":"pr.El idrissi","module":"Responsabilité civile","groupe":"2","statut":"attente","dateRecu":null},{"id":152,"prof":"pr.Es-saheb","module":"Finances publiques & Finances publiques","groupe":"2","statut":"attente","dateRecu":null},{"id":153,"prof":"pr.Rafik","module":"Introduction à l'étude du droit musulman & Introduction au droit musulman","groupe":"2","statut":"attente","dateRecu":null},{"id":154,"prof":"pr.taybi","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"2","statut":"attente","dateRecu":null},{"id":155,"prof":"pr.Badr DEHBI","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"2","statut":"attente","dateRecu":null},{"id":156,"prof":"pr.Majidi","module":"Introduction à la sociologie du droit","groupe":"2","statut":"attente","dateRecu":null},{"id":157,"prof":"ذة.العلمي","module":"Compétences numériques et informatiques & Compétences numériques et informatique","groupe":"2","statut":"attente","dateRecu":null},{"id":159,"prof":"ذ. تملكوتان","module":"Droit international privé","groupe":"2","statut":"attente","dateRecu":null},{"id":160,"prof":"ذة. الصالحي","module":"Droits réels","groupe":"2","statut":"attente","dateRecu":null},{"id":161,"prof":"ذ. قصبي","module":"Langues étrangères","groupe":"2","statut":"attente","dateRecu":null},{"id":162,"prof":"ذ. خلوقي","module":"Responsabilité du professionnel du droit et de la justice","groupe":"2","statut":"attente","dateRecu":null},{"id":163,"prof":"pr.Meftah","module":"Action administrative & Action administrative","groupe":"2","statut":"attente","dateRecu":null},{"id":164,"prof":"ذ. نقوب","module":"Cadre juridique et institutionnel des établissements sociaux","groupe":"2","statut":"attente","dateRecu":null},{"id":165,"prof":"ذة. بنقاسم","module":"Techniques de travail en équipe","groupe":"2","statut":"attente","dateRecu":null},{"id":166,"prof":"ذ. ايت العكيد","module":"Langues","groupe":"2","statut":"attente","dateRecu":null},{"id":167,"prof":"ذ. يونسي","module":"Planification stratégique et gestion de projets","groupe":"2","statut":"attente","dateRecu":null},{"id":168,"prof":"ذ. الشداوي","module":"Méthodes de recherche sociale et techniques de traitement de","groupe":"2","statut":"attente","dateRecu":null},{"id":169,"prof":"ذ. نبيه","module":"Gestion des établissements sociaux","groupe":"2","statut":"attente","dateRecu":null},{"id":170,"prof":"ذة.وقاص","module":"Information, communication et informatique","groupe":"2","statut":"attente","dateRecu":null},{"id":171,"prof":"pr.Echcharyf","module":"Introduction à l'étude du Droit & Introduction à l'étude du Droit","groupe":"2","statut":"attente","dateRecu":null},{"id":172,"prof":"pr.Qorchi","module":"Introduction à la science politique & Introduction à la science politique","groupe":"2","statut":"attente","dateRecu":null},{"id":173,"prof":"pr.Hiroual","module":"METHODOLOGIE DE TRAVAIL UNIVERSITAIRE & METHODODLOGIE DE TRAVAIL UNIVERSITAIRE","groupe":"2","statut":"attente","dateRecu":null},{"id":174,"prof":"pr.MLY driss el idrissi","module":"Histoires des faits et des institutions sociales","groupe":"2","statut":"attente","dateRecu":null},{"id":175,"prof":"pr.Aloui","module":"Droit de la famille & Droit de la famille","groupe":"2","statut":"attente","dateRecu":null},{"id":176,"prof":"pr.El jamri","module":"LANGUES ETRANGERES & LANGUES ETRANGERES ( FRANCAIS )","groupe":"2","statut":"attente","dateRecu":null},{"id":177,"prof":"pr.Bouzekraoui","module":"Droit social & Droit social","groupe":"2","statut":"attente","dateRecu":null},{"id":178,"prof":"pr.Qorchi","module":"Droit de l'environnement","groupe":"2","statut":"attente","dateRecu":null},{"id":179,"prof":"pr.MLY driss el idrissi","module":"Droit international public","groupe":"2","statut":"attente","dateRecu":null},{"id":180,"prof":"ذة. فضيل","module":"Introduction à l'étude du droit & Introduction à l'étude du droit","groupe":"6","statut":"attente","dateRecu":null},{"id":181,"prof":"ذة. جبران","module":"Introduction à l'étude du droit musulman & Introduction à l'étude du droit musulman","groupe":"6","statut":"attente","dateRecu":null},{"id":182,"prof":"ذ. المحراوي","module":"Introduction à l'économie et à la gestion & Introduction à l'économie et à la gestion","groupe":"6","statut":"attente","dateRecu":null},{"id":183,"prof":"ذ. بوذياب","module":"Méthodologie du travail de groupe & Méthodologie du travail de groupe","groupe":"6","statut":"attente","dateRecu":null},{"id":184,"prof":"ذ. شحشي","module":"Introduction à la science politique & Introduction à la science politique","groupe":"6","statut":"attente","dateRecu":null},{"id":185,"prof":"ذ. قاسمي","module":"Théorie générale du droit constitutionnel & Théorie générale du droit constitutionnel","groupe":"6","statut":"attente","dateRecu":null},{"id":186,"prof":"ذ. المحراوي","module":"Introduction à la sociologie juridique","groupe":"6","statut":"attente","dateRecu":null},{"id":187,"prof":"ذ. الملوكي","module":"Activité administrative & Activité administrative","groupe":"6","statut":"attente","dateRecu":null},{"id":188,"prof":"ذ. العمراني","module":"Droit pénal spécial","groupe":"6","statut":"attente","dateRecu":null},{"id":189,"prof":"ذة. جبران","module":"Responsabilité civile","groupe":"6","statut":"attente","dateRecu":null},{"id":190,"prof":"ذ. الرقاي","module":"Finances publiques & Finances publiques","groupe":"6","statut":"attente","dateRecu":null},{"id":191,"prof":"ذ. بوذياب","module":"Langue française & Langue française","groupe":"6","statut":"attente","dateRecu":null},{"id":192,"prof":"ذ. الشداوي","module":"Histoire des institutions et des faits sociaux","groupe":"6","statut":"attente","dateRecu":null},{"id":193,"prof":"ذ. المليحي","module":"Droit social & Droit social","groupe":"6","statut":"attente","dateRecu":null},{"id":194,"prof":"ذ. خلوقي","module":"Droit de la famille & Droit de la famille","groupe":"6","statut":"attente","dateRecu":null},{"id":195,"prof":"ذ. الرقاي","module":"Droit international public","groupe":"6","statut":"attente","dateRecu":null},{"id":196,"prof":"ذ. البوهالي","module":"Droit de l'environnement","groupe":"6","statut":"attente","dateRecu":null}];
+
+const KEY = "pvs-2026";
+
+export default function App() {
+  const [pvs, setPvs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [lastSync, setLastSync] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [groupe, setGroupe] = useState("all");
+  const [search, setSearch] = useState("");
+  const [modal, setModal] = useState(false);
+  const [form, setForm] = useState({ prof: "", module: "", groupe: "1" });
+
+  const load = useCallback(async () => {
+    try {
+      const r = await window.storage.get(KEY, true);
+      setPvs(r ? JSON.parse(r.value) : JSON.parse(JSON.stringify(INITIAL_DATA)));
+      if (!r) await window.storage.set(KEY, JSON.stringify(INITIAL_DATA), true);
+      setLastSync(new Date());
+    } catch { setPvs(JSON.parse(JSON.stringify(INITIAL_DATA))); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const t = setInterval(async () => {
+      try {
+        const r = await window.storage.get(KEY, true);
+        if (r) { setPvs(JSON.parse(r.value)); setLastSync(new Date()); }
+      } catch {}
+    }, 30000);
+    return () => clearInterval(t);
+  }, []);
+
+  const save = async (data) => {
+    setSyncing(true);
+    setPvs(data);
+    try { await window.storage.set(KEY, JSON.stringify(data), true); setLastSync(new Date()); }
+    catch (e) { console.error(e); }
+    finally { setSyncing(false); }
+  };
+
+  const toggle = (id) => {
+    const next = pvs.map(p => p.id !== id ? p : {
+      ...p,
+      statut: p.statut === "recu" ? "attente" : "recu",
+      dateRecu: p.statut !== "recu" ? new Date().toLocaleDateString("fr-FR") : null
+    });
+    save(next);
+  };
+
+  const del = (id) => { if (confirm("Supprimer ?")) save(pvs.filter(p => p.id !== id)); };
+
+  const add = () => {
+    if (!form.prof.trim()) return;
+    const id = pvs.length ? Math.max(...pvs.map(p => p.id)) + 1 : 1;
+    save([...pvs, { id, prof: form.prof.trim(), module: form.module.trim() || "—", groupe: form.groupe, statut: "attente", dateRecu: null }]);
+    setForm({ prof: "", module: "", groupe: "1" });
+    setModal(false);
+  };
+
+  const list = pvs.filter(p =>
+    (filter === "all" || p.statut === filter) &&
+    (groupe === "all" || p.groupe === groupe) &&
+    (!search || p.prof.toLowerCase().includes(search.toLowerCase()) || p.module.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const recu = pvs.filter(p => p.statut === "recu").length;
+  const pct = pvs.length ? Math.round(recu / pvs.length * 100) : 0;
+
+  const c = {
+    bg: "#0d0f14", surf: "#141720", surf2: "#1c2030", brd: "#252a3a",
+    blue: "#4f8eff", green: "#3ecf8e", orange: "#f5a623", red: "#ff6b4a",
+    txt: "#e8ecf4", muted: "#6b7490"
+  };
+
+  const btn = (active, color) => ({
+    background: active ? `${color}15` : c.surf,
+    border: `1px solid ${active ? color : c.brd}`,
+    borderRadius: 8, padding: "7px 12px",
+    color: active ? color : c.muted,
+    fontFamily: "monospace", fontSize: "0.72rem", cursor: "pointer"
+  });
+
+  if (loading) return (
+    <div style={{ background: c.bg, minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: 12 }}>
+      <div style={{ width: 28, height: 28, border: `3px solid ${c.brd}`, borderTopColor: c.blue, borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+      <p style={{ color: c.muted, fontSize: "0.8rem", fontFamily: "monospace" }}>Chargement…</p>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+    </div>
+  );
+
+  return (
+    <div style={{ background: c.bg, minHeight: "100vh", color: c.txt, fontFamily: "monospace", padding: "16px" }}>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}} *{box-sizing:border-box} input,select{outline:none} input::placeholder{color:#6b7490}`}</style>
+
+      {/* Header */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
+        <div>
+          <div style={{ fontSize: "clamp(1.3rem,4vw,1.8rem)", fontWeight: 800, letterSpacing: "-0.02em" }}>
+            Suivi des <span style={{ color: c.blue }}>PVs</span>
+          </div>
+          <div style={{ color: c.muted, fontSize: "0.68rem", marginTop: 3 }}>SESSION FÉV. 2026 — SETTAT</div>
+        </div>
+        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <div onClick={load} style={{ display: "flex", alignItems: "center", gap: 6, background: `${syncing ? c.blue : c.green}15`, border: `1px solid ${syncing ? c.blue : c.green}`, borderRadius: 20, padding: "5px 12px", fontSize: "0.65rem", color: syncing ? c.blue : c.green, cursor: "pointer" }}>
+            <span style={{ width: 6, height: 6, borderRadius: "50%", background: syncing ? c.blue : c.green, display: "inline-block" }} />
+            {syncing ? "Sync…" : lastSync ? `${lastSync.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}` : "Sync"}
+          </div>
+          <button style={{ ...btn(false, c.red), color: c.red, border: `1px solid ${c.red}` }} onClick={() => setModal(true)}>+ Ajouter</button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 12 }}>
+        {[
+          { v: pvs.length, l: "Total", col: c.blue },
+          { v: recu, l: "Reçus", col: c.green },
+          { v: pvs.length - recu, l: "Attente", col: c.orange },
+          { v: new Set(pvs.map(p => p.prof)).size, l: "Profs", col: "#a78bfa" }
+        ].map(s => (
+          <div key={s.l} style={{ background: c.surf, border: `1px solid ${c.brd}`, borderRadius: 10, padding: "10px 12px" }}>
+            <div style={{ fontSize: "1.5rem", fontWeight: 800, color: s.col, lineHeight: 1 }}>{s.v}</div>
+            <div style={{ fontSize: "0.62rem", color: c.muted, marginTop: 3, textTransform: "uppercase", letterSpacing: "0.05em" }}>{s.l}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Progress */}
+      <div style={{ background: c.surf, border: `1px solid ${c.brd}`, borderRadius: 10, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
+        <span style={{ fontSize: "0.65rem", color: c.muted, whiteSpace: "nowrap" }}>AVANCEMENT</span>
+        <div style={{ flex: 1, height: 6, background: c.brd, borderRadius: 99, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: pct + "%", background: `linear-gradient(90deg,${c.blue},${c.green})`, borderRadius: 99, transition: "width .4s" }} />
+        </div>
+        <span style={{ fontSize: "0.82rem", fontWeight: 700, color: c.green, minWidth: 36, textAlign: "right" }}>{pct}%</span>
+      </div>
+
+      {/* Search & Filters */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 Rechercher…"
+          style={{ flex: 1, minWidth: 150, background: c.surf, border: `1px solid ${c.brd}`, borderRadius: 8, padding: "8px 12px", color: c.txt, fontFamily: "monospace", fontSize: "0.75rem" }} />
+        {["all", "recu", "attente"].map(f => (
+          <button key={f} style={btn(filter === f, c.blue)} onClick={() => setFilter(f)}>
+            {f === "all" ? "Tous" : f === "recu" ? "✓ Reçus" : "⏳ Attente"}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 6, marginBottom: 14, flexWrap: "wrap" }}>
+        {["all", "1", "2", "3", "4", "5", "6"].map(g => (
+          <button key={g} style={btn(groupe === g, c.orange)} onClick={() => setGroupe(g)}>
+            {g === "all" ? "Tous" : `G${g}`}
+          </button>
+        ))}
+      </div>
+
+      {/* List */}
+      <div style={{ background: c.surf, border: `1px solid ${c.brd}`, borderRadius: 12, overflow: "hidden" }}>
+        {list.length === 0 ? (
+          <div style={{ textAlign: "center", padding: "40px 20px", color: c.muted, fontSize: "0.8rem" }}>Aucun résultat</div>
+        ) : list.map((p, i) => (
+          <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", borderBottom: i < list.length - 1 ? `1px solid ${c.brd}` : "none", background: p.statut === "recu" ? `${c.green}05` : "transparent" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontWeight: 700, fontSize: "0.78rem", color: c.txt }}>{p.prof}</div>
+              <div style={{ color: c.muted, fontSize: "0.67rem", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.module}</div>
+            </div>
+            <div style={{ background: `${c.orange}15`, border: `1px solid ${c.orange}40`, borderRadius: 5, padding: "2px 7px", fontSize: "0.65rem", color: c.orange, flexShrink: 0 }}>G{p.groupe}</div>
+            <div onClick={() => toggle(p.id)} style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 7, flexShrink: 0 }}>
+              <div style={{ position: "relative", width: 34, height: 18 }}>
+                <div style={{ position: "absolute", inset: 0, background: p.statut === "recu" ? `${c.green}25` : c.brd, border: `1px solid ${p.statut === "recu" ? c.green : "transparent"}`, borderRadius: 99, transition: "all .2s" }} />
+                <div style={{ position: "absolute", top: 2, left: p.statut === "recu" ? 15 : 2, width: 12, height: 12, borderRadius: "50%", background: p.statut === "recu" ? c.green : c.muted, transition: "all .2s" }} />
+              </div>
+              <div style={{ fontSize: "0.68rem", color: p.statut === "recu" ? c.green : c.muted, minWidth: 68 }}>
+                {p.statut === "recu" ? "✓ Reçu" : "⏳ Attente"}
+                {p.dateRecu && <div style={{ fontSize: "0.58rem", opacity: 0.7 }}>{p.dateRecu}</div>}
+              </div>
+            </div>
+            <button onClick={() => del(p.id)} style={{ background: "none", border: "none", color: c.muted, cursor: "pointer", fontSize: "0.75rem", padding: "2px 5px" }}>✕</button>
+          </div>
+        ))}
+      </div>
+
+      {/* Modal */}
+      {modal && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", backdropFilter: "blur(4px)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 20 }}
+          onClick={e => e.target === e.currentTarget && setModal(false)}>
+          <div style={{ background: c.surf, border: `1px solid ${c.brd}`, borderRadius: 14, padding: 22, width: "100%", maxWidth: 380 }}>
+            <div style={{ fontWeight: 800, fontSize: "1rem", marginBottom: 16 }}>➕ Nouveau PV</div>
+            {[["Professeur", "prof", "pr. Exemple"], ["Module", "module", "Droit social"]].map(([label, key, ph]) => (
+              <div key={key} style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: "0.62rem", color: c.muted, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 5 }}>{label}</div>
+                <input value={form[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} placeholder={ph}
+                  style={{ width: "100%", background: c.bg, border: `1px solid ${c.brd}`, borderRadius: 8, padding: "9px 12px", color: c.txt, fontFamily: "monospace", fontSize: "0.77rem" }} />
+              </div>
+            ))}
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ fontSize: "0.62rem", color: c.muted, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 5 }}>Groupe</div>
+              <select value={form.groupe} onChange={e => setForm(f => ({ ...f, groupe: e.target.value }))}
+                style={{ width: "100%", background: c.bg, border: `1px solid ${c.brd}`, borderRadius: 8, padding: "9px 12px", color: c.txt, fontFamily: "monospace", fontSize: "0.77rem" }}>
+                {["1","2","3","4","5","6"].map(g => <option key={g} value={g}>Groupe {g}</option>)}
+              </select>
+            </div>
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+              <button onClick={() => setModal(false)} style={{ background: "transparent", border: `1px solid ${c.brd}`, borderRadius: 8, padding: "8px 16px", color: c.muted, cursor: "pointer", fontFamily: "monospace", fontSize: "0.75rem" }}>Annuler</button>
+              <button onClick={add} style={{ background: c.blue, border: "none", borderRadius: 8, padding: "8px 18px", color: "#fff", cursor: "pointer", fontWeight: 700, fontSize: "0.78rem" }}>Enregistrer</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
